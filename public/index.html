@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ClutchCast: gameplay in, commentated Shorts out</title>
+<meta name="description" content="Upload a gameplay recording. ClutchCast finds the best moments and turns them into Shorts with commentary.">
+<meta name="theme-color" content="#2340d9">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%232340d9'/><rect x='12' y='5' width='8' height='22' fill='%23ffd21e'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#2340d9;--deep:#142687;--clip:#ffd21e;--pale:#e8ecff;--ink:#101a52;--white:#fff}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:400 1.0625rem/1.55 Anybody,"Trebuchet MS",sans-serif;color:var(--ink);background:var(--white)}
+.wrap{max-width:1080px;margin:0 auto;padding-inline:20px}
+h1,h2{font-weight:800;font-stretch:118%;line-height:1.06;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.2rem,7.6vw,4.4rem)}
+h2{font-size:clamp(1.6rem,5vw,2.5rem)}
+p{margin:0;max-width:60ch}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--clip);outline-offset:3px}
+.light :focus-visible{outline-color:var(--blue)}
+.hero{background:var(--blue);color:#fff;padding-block:22px 56px}
+.bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:44px}
+.name{font-weight:800;font-stretch:120%;font-size:1.2rem}
+.hero .lead{font-size:1.15rem;margin:18px 0 26px;max-width:46ch}
+.btn{display:inline-block;border:0;border-radius:6px;background:var(--clip);color:var(--ink);font:inherit;font-weight:700;padding:14px 22px;text-decoration:none;cursor:pointer}
+.btn[disabled]{opacity:.6;cursor:wait}
+.editor{margin-top:44px;display:grid;gap:22px}
+.phone{position:relative;width:min(230px,64vw);aspect-ratio:9/16;background:var(--deep);border:4px solid #fff;border-radius:14px;overflow:hidden;justify-self:center}
+.phone svg{position:absolute;inset:0;width:100%;height:100%}
+.line{position:absolute;inset:auto 10px 16%;text-align:center;font-weight:800;font-size:1.1rem;line-height:1.2}
+.line span{background:var(--clip);color:var(--ink);padding:2px 6px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.side{align-self:end;min-width:0}
+.side>p{margin-bottom:12px}
+.track{position:relative;height:76px;background:var(--deep);border-radius:4px;overflow:hidden}
+.track canvas{position:absolute;inset:0;width:100%;height:100%}
+.cut{position:absolute;top:0;height:100%;min-width:44px;border:0;padding:0;background:rgba(255,210,30,.42);border-inline:3px solid var(--clip);cursor:pointer}
+.cut[aria-pressed=true]{background:var(--clip)}
+.cut:focus-visible{outline-offset:-6px;outline-color:#fff}
+.times{display:flex;justify-content:space-between;font-size:.9rem;margin-top:6px;font-variant-numeric:tabular-nums}
+.note{font-size:.9rem;margin-top:14px}
+section{padding-block:64px}
+.steps{list-style:none;padding:0;margin:30px 0 0}
+.steps li{display:grid;gap:4px;padding-block:20px;border-top:2px solid var(--ink)}
+.steps b{font-size:1.25rem;font-stretch:112%}
+.offer{background:var(--pale)}
+.grid{display:grid;gap:34px}
+.price{font-weight:800;font-stretch:125%;font-size:clamp(3rem,13vw,5rem);line-height:1;margin:20px 0 14px}
+.price small{font-size:1.1rem;font-stretch:100%;font-weight:500}
+form{display:grid;gap:18px}
+label,legend{font-weight:700;padding:0}
+input[type=email],input[type=text]{display:block;width:100%;margin-top:6px;font:inherit;padding:13px;border:2px solid var(--ink);border-radius:6px;background:#fff;color:var(--ink)}
+fieldset{border:0;margin:0;padding:0}
+.opt{display:flex;gap:10px;align-items:center;font-weight:400;min-height:44px}
+.opt input{width:20px;height:20px;accent-color:var(--blue)}
+.trap{position:absolute;left:-9999px}
+#msg{font-weight:700}
+#msg:empty{display:none}
+dl{margin:26px 0 0}dt{font-weight:700;font-size:1.1rem;margin-top:22px}dd{margin:4px 0 0;max-width:62ch}
+footer{background:var(--deep);color:#fff;padding-block:26px;font-size:.95rem}
+@media(min-width:760px){
+.editor{grid-template-columns:230px 1fr;gap:44px}.track{height:120px}
+.steps li{grid-template-columns:18rem 1fr}.grid{grid-template-columns:1fr 1fr;gap:64px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+<div class="bar"><span class="name">ClutchCast</span><a href="#reserve">Reserve my spot</a></div>
+<h1>Your best plays are buried in an hour of footage</h1>
+<p class="lead">Upload a gameplay recording. ClutchCast finds the moments worth watching and turns them into Shorts with commentary.</p>
+<a class="btn" href="#reserve">Reserve my spot</a>
+<div class="editor">
+<div class="phone">
+<svg viewBox="0 0 90 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g id="art"></g></svg>
+<p class="line" aria-live="polite"><span id="line"></span></p>
+</div>
+<div class="side">
+<p>Tap a yellow cut to see the Short it becomes.</p>
+<div class="track" id="track"><canvas id="wave" aria-hidden="true"></canvas></div>
+<div class="times"><span>0:00</span><span id="at"></span><span>47:12</span></div>
+<p class="note">Illustration of how it works, not real output.</p>
+</div></div>
+</div></header>
+<main class="light">
+<section><div class="wrap">
+<h2>From recording to upload</h2>
+<ol class="steps">
+<li><b>Upload your gameplay</b><p>Send the full recording from your PS5, Xbox or PC. No trimming first.</p></li>
+<li><b>ClutchCast finds the moments</b><p>It watches the footage for the kills, fails and close calls people stop scrolling for.</p></li>
+<li><b>Download your videos</b><p>You get vertical Shorts with captions and AI commentary, plus a full commentated video.</p></li>
+</ol></div></section>
+<section class="offer" id="reserve"><div class="wrap grid">
+<div><h2>Founding price for early creators</h2>
+<p class="price">$29 <small>a month</small></p>
+<p>ClutchCast is opening to a small first group. Reserve a spot to lock in this price. You pay nothing today, and you can say no when your spot opens.</p></div>
+<form id="form" novalidate>
+<label>Email<input type="email" name="email" autocomplete="email" required maxlength="200"></label>
+<label>Channel link (optional)<input type="text" name="channel" inputmode="url" maxlength="300"></label>
+<fieldset><legend>Would you pay $29 a month for this?</legend>
+<label class="opt"><input type="radio" name="pay" value="yes">Yes, if the Shorts are good</label>
+<label class="opt"><input type="radio" name="pay" value="less">Only at a lower price</label>
+<label class="opt"><input type="radio" name="pay" value="no">No, just curious</label></fieldset>
+<div class="trap" aria-hidden="true"><label>Leave empty<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+<button class="btn">Reserve my spot</button>
+<p id="msg" role="status"></p>
+<p class="note">We only use your email to contact you about ClutchCast.</p>
+</form></div></section>
+<section><div class="wrap"><h2>Before you reserve</h2><dl>
+<dt>Is the commentary a real person?</dt><dd>No. It is written and voiced by AI, based on what happens in your footage.</dd>
+<dt>Can I monetize the videos?</dt><dd>That is up to YouTube, which reviews each channel. Its rules cover repetitive and AI-made content, so review and add your own touch before you post.</dd>
+<dt>When does it open?</dt><dd>We are inviting creators in small batches and will email you when your spot is ready.</dd>
+</dl></div></section>
+</main>
+<footer><div class="wrap">ClutchCast</div></footer>
+<script>
+const cuts=[
+{x:14,w:5,t:'6:38',s:'He had a plan. The wall had a better one.',a:'<path d="M0 95L90 75V160H0Z" fill="#2340d9"/><path d="M58 20h32v70l-32 7z" fill="#8fa0ff"/><g transform="rotate(-14 40 86)"><path d="M14 80h42l-8-13H24z" fill="#fff"/><rect x="8" y="79" width="54" height="13" rx="3" fill="#ffd21e"/><circle cx="20" cy="93" r="6" fill="#101a52"/><circle cx="50" cy="93" r="6" fill="#101a52"/></g>'},
+{x:43,w:7,t:'20:18',s:'One bullet left. Zero panic. Okay, some panic.',a:'<circle cx="45" cy="66" r="30" fill="none" stroke="#fff" stroke-width="3"/><path d="M45 26v26M45 80v26M5 66h26M59 66h26" stroke="#fff" stroke-width="3"/><circle cx="45" cy="61" r="6" fill="#ffd21e"/><path d="M34 82q0-14 11-14t11 14z" fill="#ffd21e"/>'},
+{x:78,w:5,t:'36:49',s:'And that is why we check the parachute.',a:'<path d="M0 118l20-26 18 18 22-34 30 38v46H0z" fill="#2340d9"/><circle cx="66" cy="28" r="10" fill="#8fa0ff"/><g transform="rotate(28 42 60)" stroke="#ffd21e" stroke-width="6" stroke-linecap="round"><path d="M42 52v20M42 56L28 46M42 56l14-10M42 72l-10 14M42 72l10 14"/><circle cx="42" cy="42" r="4" fill="#ffd21e"/></g>'}];
+const $=i=>document.getElementById(i),track=$('track');
+function pick(i){const c=cuts[i];$('art').innerHTML=c.a;$('line').textContent=c.s;$('at').textContent='Cut at '+c.t;
+track.querySelectorAll('.cut').forEach((b,j)=>b.setAttribute('aria-pressed',j===i))}
+cuts.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.className='cut';b.style.cssText=`left:${c.x}%;width:${c.w}%`;b.setAttribute('aria-label','Show the cut at '+c.t);b.onclick=()=>pick(i);track.append(b)});
+pick(1);
+function wave(){const v=$('wave'),r=devicePixelRatio||1,w=v.width=v.clientWidth*r,h=v.height=v.clientHeight*r,g=v.getContext('2d');g.fillStyle='#8fa0ff';
+const n=Math.floor(w/(5*r));for(let i=0;i<n;i++){const p=i/n*100,hot=cuts.some(c=>p>c.x&&p<c.x+c.w),k=Math.abs(Math.sin(i*12.9898)*43758.5453)%1,a=(hot?.5+.42*k:.08+.24*k)*h;g.fillRect(i*5*r,(h-a)/2,3*r,a)}}
+wave();addEventListener('resize',wave);
+$('form').onsubmit=async e=>{e.preventDefault();const f=e.target,m=$('msg'),b=f.querySelector('button');
+if(!f.email.value.trim()||!f.email.checkValidity()){m.textContent='Enter an email like name@example.com.';f.email.focus();return}
+b.disabled=true;m.textContent='';
+try{const r=await fetch('/api/reserve',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...Object.fromEntries(new FormData(f)),source:new URLSearchParams(location.search).get('from')||''})});
+if(!r.ok)throw 0;m.textContent='Spot reserved. We will email you when it opens.';f.reset()}
+catch{m.textContent='Your spot was not saved. Check your connection and try again.'}
+b.disabled=false};
+</script>
+</body></html>
