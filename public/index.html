@@ -35,10 +35,14 @@ nav{display:flex;align-items:center;gap:26px;min-height:48px}
 .name{display:flex;align-items:center;gap:10px;font-weight:800;font-stretch:120%;font-size:1.2rem;margin-right:auto}
 .name svg{width:28px;height:28px}
 nav a{text-decoration:none;padding-block:10px}nav a:hover{text-decoration:underline;text-underline-offset:5px}
-.top{display:grid;gap:22px;padding-block:clamp(34px,5vw,64px) clamp(30px,4vw,48px)}
+.top{display:grid;gap:22px;padding-block:clamp(20px,2.4vw,32px) clamp(28px,3vw,40px)}
 .top p{font-size:1.15rem;max-width:42ch}.top .act{display:grid;gap:12px;justify-items:start}
 .act small{font-size:.95rem}
-.stage{position:relative;height:clamp(400px,112vw,560px);overflow:hidden;background:var(--deep)}
+.small{padding:10px 16px;font-size:.98rem}nav a.small:hover{text-decoration:none}
+.demo{position:relative;background:var(--ink)}.modes{background:var(--ink);padding-block:12px}
+.say{background:#fff;color:var(--ink);padding:16px 20px;display:grid;gap:4px}.say b{font-size:.95rem;color:var(--blue)}.say p{font-weight:700;font-size:1.1rem;line-height:1.35;min-height:2.7em}
+.say span{display:flex;align-items:center;gap:8px;font-size:.95rem}.say span::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--blue)}.say.rec span::before{background:#e0341a}
+.stage{position:relative;height:clamp(380px,104vw,540px);overflow:hidden;background:var(--deep)}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%}
 .crop{position:absolute;top:4%;bottom:4%;left:50%;aspect-ratio:9/16;transform:translateX(-50%);border:4px solid var(--clip);border-radius:14px;box-shadow:0 0 0 2000px rgba(16,26,82,.68);pointer-events:none}
 .cap{position:absolute;inset:auto 8px 5%;text-align:center;font-weight:800;font-stretch:108%;font-size:clamp(1.05rem,4.6vw,1.45rem);line-height:1.22;color:#fff;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill}
@@ -54,27 +58,30 @@ nav a{text-decoration:none;padding-block:10px}nav a:hover{text-decoration:underl
 .cut:focus-visible{outline-offset:-7px;outline-color:#fff}
 .under{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin-top:10px;font-size:.95rem}
 .under span:first-child{margin-right:auto}
-.mode{display:flex;flex-wrap:wrap;gap:10px;padding-bottom:16px;align-items:center}.mode span{font-weight:700;margin-right:6px}
+.mode{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.mode span{font-weight:700;margin-right:6px}
 .mode button{background:none;border:2px solid #fff;color:#fff;border-radius:6px;font:inherit;font-weight:700;min-height:44px;padding:0 16px;cursor:pointer}.mode button[aria-pressed=true]{background:var(--clip);border-color:var(--clip);color:var(--ink)}
 #play{background:none;border:2px solid #fff;color:#fff;border-radius:6px;font:inherit;font-weight:700;min-height:44px;padding:0 16px;cursor:pointer}
 @media(min-width:800px){.top{grid-template-columns:2.1fr 1fr;align-items:end;gap:60px}.tag{top:26px}.tag.l{left:max(20px,calc(50vw - 580px))}.tag.r{right:max(20px,calc(50vw - 580px))}}
-@media(max-width:799px){nav .hide,.tag{display:none}}
+@media(max-width:799px){nav .hide,.tag,.mode span{display:none}.mode button{flex:1;padding:0 8px}.top{gap:14px;padding-block:18px 22px}.top p{font-size:1.05rem}.hero{padding-top:8px}h1{font-size:clamp(1.8rem,8.4vw,2.6rem)}}
+@media(min-width:1000px){.say{position:absolute;left:max(20px,calc(50vw - 580px));bottom:56px;width:min(300px,calc(50vw - 200px));border-radius:12px;padding:20px 22px}}
 </style>
 <header class="hero">
 <div class="wrap"><nav aria-label="Main"><span class="name"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#142687"/><path d="M3 13v6M7 10v12M25 10v12M29 13v6" stroke="#8fa0ff" stroke-width="2.5"/><rect x="11" y="5" width="10" height="22" rx="2" fill="#ffd21e"/></svg>ClutchCast</span>
-<a class="hide" href="#how">How it works</a><a class="hide" href="#questions">Questions</a><a href="#reserve">Pricing</a></nav>
+<a class="hide" href="#how">How it works</a><a class="hide" href="#questions">Questions</a><a class="hide" href="#reserve">Pricing</a><a class="btn small" href="#reserve">Reserve</a></nav>
 <div class="top"><h1>Your best plays are buried in an hour of footage</h1>
 <div class="act"><p>Upload a gameplay recording. ClutchCast cuts the highlights and suggests what to say. Record your reaction, or let an AI voice do it.</p>
-<a class="btn" href="#reserve">Reserve my spot</a><small>Vertical 9:16 and widescreen 16:9. No payment today.</small></div></div></div>
-<div class="stage cam" id="stage"><canvas id="game" role="img" aria-label="Illustrated game recording with a vertical frame around the part that becomes a Short"></canvas>
+<a class="btn" href="#reserve">Reserve my spot</a><small>Makes 9:16 and 16:9. No payment today.</small></div></div></div>
+<div class="demo"><div class="modes"><div class="wrap"><div class="mode" role="group" aria-label="Commentary"><span>Commentary by</span><button type="button" id="cam" aria-pressed="true">You, on camera</button><button type="button" id="ai" aria-pressed="false">AI voice</button></div></div></div><div class="stage cam" id="stage"><canvas id="game" role="img" aria-label="Illustrated game recording with a vertical frame around the part that becomes a Short"></canvas>
 <div class="crop"><p class="cap" id="cap"></p></div><span class="tag l">Your recording</span><span class="tag r">The frame is your Short</span></div>
-<div class="tl"><div class="wrap"><div class="mode" role="group" aria-label="Commentary"><span>Commentary by</span><button type="button" id="cam" aria-pressed="true">You, on camera</button><button type="button" id="ai" aria-pressed="false">AI voice</button></div><div class="track" id="track"><canvas id="wave" aria-hidden="true"></canvas></div>
+<div class="say" id="say"><b>Suggested line</b><p id="sayline"></p><span id="who"></span></div></div>
+<div class="tl"><div class="wrap"><div class="track" id="track"><canvas id="wave" aria-hidden="true"></canvas></div>
 <div class="under"><span id="at"></span><span>Animated illustration, not real output</span><button id="play" type="button">Pause</button></div></div></div>
 </header>
 <main>
 <style>
 .rows{list-style:none;margin:clamp(34px,5vw,60px) 0 0;padding:0;display:grid;gap:44px}
 .rows li{display:grid;gap:18px;align-content:start}.rows h3{margin-bottom:8px}
+@media(max-width:639px){.rows{gap:0}.rows li{grid-template-columns:112px minmax(0,1fr);gap:16px;padding-block:18px;border-top:2px solid #d3d9f7}.rows h3{margin-bottom:4px;font-size:1.15rem}.rows p{font-size:1rem;line-height:1.45}}
 .rows svg{display:block;width:100%;height:auto;border-radius:10px}
 @media(min-width:640px){.rows{grid-template-columns:repeat(2,minmax(0,1fr));gap:44px 32px}}@media(min-width:1080px){.rows{grid-template-columns:repeat(4,minmax(0,1fr));gap:26px}}
 </style>
@@ -118,6 +125,8 @@ summary::after{content:"";position:absolute;right:6px;top:50%;width:12px;height:
 details[open] summary::after{transform:translateY(-25%) rotate(225deg)}details p{padding-bottom:22px}
 @media(min-width:800px){.qa{grid-template-columns:1fr 1.7fr;gap:72px}}
 footer{background:var(--ink);color:#fff;padding-block:34px}footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center}
+.sticky{position:fixed;inset:auto 0 0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--ink);display:none;z-index:5}.sticky .btn{display:block;text-align:center}
+@media(max-width:799px){.sticky.on{display:block}footer{padding-bottom:112px}}
 footer :focus-visible{outline-color:var(--clip)}
 </style>
 <section id="questions"><div class="wrap qa"><h2>Straight answers</h2><div>
@@ -129,6 +138,7 @@ footer :focus-visible{outline-color:var(--clip)}
 <details><summary>What happens after I reserve?</summary><p>We are inviting creators in small batches. We contact you when your spot opens, and you decide then whether to pay.</p></details>
 </div></div></section>
 </main>
+<div class="sticky" id="sticky"><a class="btn" href="#reserve">Reserve my spot at $29 a month</a></div>
 <footer><div class="wrap"><span class="name">ClutchCast</span><a href="#reserve">Reserve my spot</a></div></footer>
 <script>{
 const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)').matches,D=5.5;
@@ -178,7 +188,7 @@ g.strokeStyle='#ffd21e';g.lineWidth=8;g.beginPath();g.arc(c,334,44,Math.PI*1.06,
 const e=wow?6.5:4.5;C('#fff',c-13,341,e+2.5);C('#fff',c+13,341,e+2.5);C(dk,c-13,341-(wow?2:0),4);C(dk,c+13,341-(wow?2:0),4);L(dk,4,[c-20,wow?325:329],[c-7,wow?323:328]);L(dk,4,[c+7,wow?323:328],[c+20,wow?325:329]);
 g.fillStyle='#6b1f2e';g.beginPath();g.ellipse(c,362,wow?9:10,wow?talk*.6+5:talk*.6+1,0,0,7);g.fill();g.restore()}
 function scene(){scenes[cur](p);if(mode!=='cam')return;const c=W/2,w=H*.92*9/16-3;g.save();g.beginPath();g.roundRect(c-w/2,H*.046,w,H*.454,[9,9,0,0]);g.clip();g.translate(c,H*.27);g.scale(.74,.74);g.translate(-c,-mid[cur]);scenes[cur](p);g.restore();face(p);R('#101a52',c-w/2,H*.5-2,w,4)}
-function cap(){const w=$('cap');w.replaceChildren();cuts[cur].s.split(' ').forEach(t=>{const i=document.createElement('i');i.textContent=t;w.append(i,' ')})}
+function cap(){const w=$('cap');w.replaceChildren();cuts[cur].s.split(' ').forEach(t=>{const i=document.createElement('i');i.textContent=t;w.append(i,' ')});$('sayline').textContent=cuts[cur].s;const c=mode==='cam';$('who').textContent=c?'You read it on camera':'An AI voice reads it';$('say').classList.toggle('rec',c)}
 function draw(){g.setTransform(game.height/H,0,0,game.height/H,0,0);g.clearRect(0,0,W,H);scene();
 const w=[...$('cap').children],k=still||!on&&p===.85?w.length:Math.floor(cl(p/.82)*w.length+.6);w.forEach((e,i)=>{e.className=(i<k?'on':'')+(i===k-1&&p<.9?' now':'')});
 track.querySelectorAll('.cut').forEach((b,i)=>b.firstChild.style.transform=`scaleX(${i===cur?p:0})`)}
@@ -193,7 +203,8 @@ $('cam').onclick=()=>setMode('cam');$('ai').onclick=()=>setMode('ai');
 $('play').onclick=()=>{on=!on;label()};
 for(const[id,n]of[['w1',1],['w2',2]]){let d='';for(let x=54;x<312;x+=9){const hot=n>1&&(x>78&&x<118||x>172&&x<226||x>266&&x<300),h=hot?26+rnd(x)*22:5+rnd(x)*(n>1?14:34);d+=`M${x} ${120-h}V${120+h}`}$(id).setAttribute('d',d)}
 pick(0,still?.85:0);size();label();
-const ro=new ResizeObserver(size);ro.observe(game);const io=new IntersectionObserver(e=>{seen=e[0].isIntersecting});io.observe(game);requestAnimationFrame(tick);
+const ro=new ResizeObserver(size);ro.observe(game);const io=new IntersectionObserver(e=>{seen=e[0].isIntersecting});io.observe(game);
+const off={hero:true,reserve:false},so=new IntersectionObserver(es=>{es.forEach(e=>off[e.target.id==='reserve'?'reserve':'hero']=e.isIntersecting);$('sticky').classList.toggle('on',!off.hero&&!off.reserve)},{rootMargin:'0px 0px -35% 0px'});[document.querySelector('.hero'),$('reserve')].forEach(e=>so.observe(e));requestAnimationFrame(tick);
 /*FORM*/$('form').onsubmit=async e=>{e.preventDefault();const f=e.target,m=$('msg'),b=f.querySelector('button');
 if(!f.email.value.trim()||!f.email.checkValidity()){m.textContent='Enter an email like name@example.com.';f.email.focus();return}
 b.disabled=true;m.textContent='';
