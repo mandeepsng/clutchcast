@@ -12,14 +12,16 @@ export async function onRequestPost({ request, env }) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: 'Invalid email' }, 400);
   const pay = ['yes', 'less', 'no'].includes(data.pay) ? data.pay : '';
 
+  const plan = ['15', '29', '59'].includes(data.plan) ? data.plan : '';
+
   try {
     await env.DB.prepare(
-      `CREATE TABLE IF NOT EXISTS reservations (email TEXT PRIMARY KEY, game TEXT, pay TEXT, source TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP)`
+      `CREATE TABLE IF NOT EXISTS reservations (email TEXT PRIMARY KEY, game TEXT, plan TEXT, pay TEXT, source TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP)`
     ).run();
     await env.DB.prepare(
-      `INSERT INTO reservations (email, game, pay, source) VALUES (?, ?, ?, ?)
-       ON CONFLICT(email) DO UPDATE SET game = excluded.game, pay = excluded.pay`
-    ).bind(email, text(data.game, 100), pay, text(data.source, 50)).run();
+      `INSERT INTO reservations (email, game, plan, pay, source) VALUES (?, ?, ?, ?, ?)
+       ON CONFLICT(email) DO UPDATE SET game = excluded.game, plan = excluded.plan, pay = excluded.pay`
+    ).bind(email, text(data.game, 100), plan, pay, text(data.source, 50)).run();
   } catch (e) {
     console.error(e);
     return json({ error: 'Could not save' }, 500);

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ClutchCast: gameplay in, commentated Shorts out</title>
-<meta name="claude:search" content="Landing page for ClutchCast, a tool that turns long gameplay recordings into Shorts and a full commentated video, in the creator's own voice or an AI voice. An animated game recording plays with a vertical crop frame showing the Short, above a timeline of tappable cuts. A switch compares a split-screen Short with the player on camera and one with an AI voice. Explains the steps, the $29 a month founding price and common questions. Cobalt blue, yellow and coral.">
+<meta name="claude:search" content="Landing page for ClutchCast, a tool that turns long gameplay recordings into Shorts and a full commentated video, in the creator's own voice or an AI voice. An animated game recording plays with a vertical crop frame showing the Short, above a timeline of tappable cuts. A switch compares a split-screen Short with the player on camera and one with an AI voice. Explains the steps, monthly plans of $15, $29 and $59 by hours of footage and common questions. Cobalt blue, yellow and coral.">
 <meta name="description" content="Upload a gameplay recording. ClutchCast cuts the highlights and suggests what to say. Record your reaction or use an AI voice.">
 <meta name="theme-color" content="#2340d9">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%232340d9'/><rect x='11' y='5' width='10' height='22' rx='2' fill='%23ffd21e'/></svg>">
@@ -96,6 +96,8 @@ nav a{text-decoration:none;padding-block:10px}nav a:hover{text-decoration:underl
 .offer{background:var(--clip)}.grid{display:grid;gap:40px}
 .price{font-weight:800;font-stretch:125%;font-size:clamp(4.4rem,17vw,8.5rem);line-height:.95;margin:26px 0 20px}
 .price small{display:block;font-size:1.2rem;font-stretch:105%;font-weight:700;line-height:1.4;margin-top:10px}
+.plans{display:grid;gap:0;margin-bottom:22px}.plans legend{margin-bottom:10px}.plans label{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:14px;align-items:center;padding:13px 14px;border:2px solid var(--ink);margin-top:-2px;font-weight:400;cursor:pointer}
+.plans label:has(:checked){background:var(--ink);color:#fff}.plans input{width:20px;height:20px;accent-color:var(--clip);margin:0}.plans b{display:block;font-size:1.1rem}.plans strong{font-size:1.35rem;font-stretch:115%}.plans label:has(:focus-visible){outline:3px solid var(--blue);outline-offset:2px;z-index:1}
 .panel{background:#fff;border-radius:14px;padding:clamp(22px,4vw,40px);align-self:start}
 .panel h3{font-size:1.5rem;margin-bottom:16px}.panel ul{padding-left:1.2em;margin:14px 0}.panel li{font-weight:700;margin-block:6px}
 form{display:grid;gap:18px}label,legend{font-weight:700;padding:0}
@@ -104,13 +106,17 @@ fieldset{border:0;margin:0;padding:0}.opt{display:flex;gap:10px;align-items:cent
 .trap{position:absolute;left:-9999px}#msg{font-weight:700}#msg:empty{display:none}.fine{font-size:.95rem}
 @media(min-width:800px){.grid{grid-template-columns:1fr 1fr;gap:72px}}
 </style>
-<section class="offer" id="reserve"><div class="wrap grid"><div><h2>Founding price for the first creators</h2>
-<p class="price">$29<small>a month, once your spot opens</small></p>
-<p>ClutchCast isn't open to everyone yet. Reserve a spot to lock in this price. You pay nothing today, and you can still say no when it's your turn.</p></div>
+<section class="offer" id="reserve"><div class="wrap grid"><div><h2>Pay for the footage you upload</h2>
+<p class="price"><span id="amount">$29</span><small id="what">a month for 5 hours of raw gameplay</small></p>
+<fieldset class="plans"><legend>How much do you record in a month?</legend>
+<label><input type="radio" name="plan" value="15" id="p15"><span><b>Up to 2 hours</b>30 minutes of AI voice</span><strong>$15</strong></label>
+<label><input type="radio" name="plan" value="29" id="p29" checked><span><b>Up to 5 hours</b>60 minutes of AI voice</span><strong>$29</strong></label>
+<label><input type="radio" name="plan" value="59" id="p59"><span><b>Up to 12 hours</b>150 minutes of AI voice</span><strong>$59</strong></label></fieldset>
+<p>Recording your own voice doesn't use AI voice minutes. These are founding prices. You pay nothing today, and you can still say no when your spot opens.</p></div>
 <div class="panel"><h3>Reserve my spot</h3><!--ASK--><form id="form" novalidate>
 <label>Email<input type="email" id="email" name="email" autocomplete="email" required maxlength="200"></label>
 <label>Which game do you record? (optional)<input type="text" id="game-name" name="game" maxlength="100"></label>
-<fieldset><legend>Would you pay $29 a month for this?</legend>
+<fieldset><legend>Would you pay <span id="ask">$29</span> a month for this?</legend>
 <label class="opt"><input type="radio" name="pay" value="yes">Yes, if the Shorts are good</label>
 <label class="opt"><input type="radio" name="pay" value="less">Only at a lower price</label>
 <label class="opt"><input type="radio" name="pay" value="no">No, just curious</label></fieldset>
@@ -138,7 +144,7 @@ footer :focus-visible{outline-color:var(--clip)}
 <details><summary>What happens after I reserve?</summary><p>We are inviting creators in small batches. We contact you when your spot opens, and you decide then whether to pay.</p></details>
 </div></div></section>
 </main>
-<div class="sticky" id="sticky"><a class="btn" href="#reserve">Reserve my spot at $29 a month</a></div>
+<div class="sticky" id="sticky"><a class="btn" href="#reserve">Reserve my spot</a></div>
 <footer><div class="wrap"><span class="name">ClutchCast</span><a href="#reserve">Reserve my spot</a></div></footer>
 <script>{
 const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)').matches,D=5.5;
@@ -205,10 +211,11 @@ for(const[id,n]of[['w1',1],['w2',2]]){let d='';for(let x=54;x<312;x+=9){const ho
 pick(0,still?.85:0);size();label();
 const ro=new ResizeObserver(size);ro.observe(game);const io=new IntersectionObserver(e=>{seen=e[0].isIntersecting});io.observe(game);
 const off={hero:true,reserve:false},so=new IntersectionObserver(es=>{es.forEach(e=>off[e.target.id==='reserve'?'reserve':'hero']=e.isIntersecting);$('sticky').classList.toggle('on',!off.hero&&!off.reserve)},{rootMargin:'0px 0px -35% 0px'});[document.querySelector('.hero'),$('reserve')].forEach(e=>so.observe(e));requestAnimationFrame(tick);
+const hours={15:2,29:5,59:12};let plan='29';document.querySelectorAll('[name=plan]').forEach(e=>{e.onchange=()=>{plan=e.value;$('amount').textContent='$'+plan;$('what').textContent=`a month for ${hours[plan]} hours of raw gameplay`;if($('ask'))$('ask').textContent='$'+plan}});
 /*FORM*/$('form').onsubmit=async e=>{e.preventDefault();const f=e.target,m=$('msg'),b=f.querySelector('button');
 if(!f.email.value.trim()||!f.email.checkValidity()){m.textContent='Enter an email like name@example.com.';f.email.focus();return}
 b.disabled=true;m.textContent='';
-try{const r=await fetch('/api/reserve',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...Object.fromEntries(new FormData(f)),source:new URLSearchParams(location.search).get('from')||''})});
+try{const r=await fetch('/api/reserve',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({plan,...Object.fromEntries(new FormData(f)),source:new URLSearchParams(location.search).get('from')||''})});
 if(!r.ok)throw 0;m.textContent='Spot reserved. We will email you when it opens.';f.reset()}
 catch{m.textContent='Your spot was not saved. Check your connection and try again.'}
 b.disabled=false};/*END*/
