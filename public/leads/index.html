@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>ClutchCast leads</title>
+<style>
+:root{--blue:#2340d9;--clip:#ffd21e;--ink:#101a52;--line:#ccd3f3}
+*{box-sizing:border-box;min-width:0}body{margin:0;font:400 1rem/1.5 system-ui,sans-serif;color:var(--ink);background:#fff}
+main,.in{max-width:760px;margin:auto;padding:0 16px}header{background:var(--blue);color:#fff;padding:16px 0 20px}
+h1{font-size:1.4rem;margin:0 0 12px}h2{font-size:1.15rem;margin:0}p{margin:0}
+input,textarea,button{font:inherit;color:inherit;border-radius:8px;padding:11px 12px;min-height:46px}
+input,textarea{width:100%;border:2px solid var(--ink);background:#fff;color:var(--ink)}textarea{min-height:250px;resize:vertical}
+button,.b{border:2px solid var(--ink);background:#fff;font-weight:700;cursor:pointer}button.y{background:var(--clip)}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}header :focus-visible{outline-color:var(--clip)}
+#search{display:grid;grid-template-columns:1fr 1fr;gap:10px}#search label:first-child,#search button{grid-column:1/-1}#search button,#login button{color:var(--ink)}
+label{display:block;font-weight:600}label input,label textarea{margin-top:4px;font-weight:400}#login{display:grid;gap:10px;max-width:400px}
+nav{display:flex;gap:8px;overflow-x:auto;padding:14px 0}nav button{flex:none;padding:8px 14px}nav [aria-pressed=true]{background:var(--ink);color:#fff}
+#msg{padding:12px 0;font-weight:600}#msg:empty{display:none}
+article{border-top:2px solid var(--line);padding:16px 0;display:grid;gap:10px}article a{color:var(--blue)}.row{display:flex;flex-wrap:wrap;gap:8px}.edit{display:grid;gap:12px;margin-top:10px}
+summary{cursor:pointer;font-weight:700;padding:8px 0}[hidden]{display:none!important}
+</style></head><body>
+<header><div class="in"><h1>ClutchCast leads</h1>
+<form id="login"><label>Admin key<input type="password" id="key" autocomplete="current-password" required></label><button class="y">Open leads</button></form>
+<form id="search" hidden><label>Game<input id="game" placeholder="GTA 6" required maxlength="80"></label>
+<label>Min subscribers<input id="min" type="number" min="0" value="1000"></label><label>Max subscribers<input id="max" type="number" min="1" value="50000"></label>
+<button class="y">Find creators</button></form></div></header>
+<main><p id="msg" role="status"></p><nav id="tabs" hidden aria-label="Lead status"></nav><div id="list"></div></main>
+<script>{
+const $=i=>document.getElementById(i),el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+let key='',data={leads:[],signups:[]},tab='todo';
+try{key=sessionStorage.getItem('k')||''}catch{}
+const say=t=>{$('msg').textContent=t};
+async function api(action,more={}){let r;try{r=await fetch('/api/leads',{method:'POST',headers:{'content-type':'application/json','x-admin-key':key},body:JSON.stringify({action,...more})})}catch{throw Error('No connection. Try again.')}
+const j=await r.json().catch(()=>({error:'The server did not answer properly.'}));if(!r.ok)throw Object.assign(Error(j.error),{status:r.status});return j}
+async function run(btn,wait,fn){const was=btn.textContent;btn.disabled=true;btn.textContent=wait;say('');try{await fn()}catch(e){say(e.message)}btn.disabled=false;btn.textContent=was}
+async function load(){data=await api('list');try{sessionStorage.setItem('k',key)}catch{}$('login').hidden=true;$('search').hidden=$('tabs').hidden=false;draw()}
+const sets={todo:['To email',l=>['new','drafted'].includes(l.status)],due:['Follow up',l=>l.follow_up_due],sent:['Sent',l=>l.status==='sent'&&!l.follow_up_due],replied:['Replied',l=>l.status==='replied'],no:['Said no',l=>l.status==='no']};
+function draw(){const t=$('tabs');t.replaceChildren();for(const k of[...Object.keys(sets),'signups']){const n=k==='signups'?data.signups.length:data.leads.filter(sets[k][1]).length;
+t.append(el('button',{type:'button',ariaPressed:String(k===tab),textContent:`${k==='signups'?'Sign-ups':sets[k][0]} ${n}`,onclick:()=>{tab=k;say('');draw()}}))}
+const rows=tab==='signups'?data.signups.map(signup):data.leads.filter(sets[tab][1]).map(card);
+$('list').replaceChildren(el('p',{textContent:`${data.sentToday} of ${data.limit} emails sent today`}),...(rows.length?rows:[el('p',{textContent:tab==='todo'?'No creators waiting. Search for a game to add some.':'Nothing here yet.'})]))}
+const signup=s=>el('article',{},el('h2',{textContent:s.email}),el('p',{textContent:[s.game,s.plan&&'$'+s.plan+' plan',s.pay&&'would pay: '+s.pay,s.source&&'from '+s.source].filter(Boolean).join(', ')}));
+function card(l){const a=el('article'),url='https://www.youtube.com/channel/'+encodeURIComponent(l.channel_id),ext={target:'_blank',rel:'noopener noreferrer'};
+a.append(el('h2',{textContent:l.name||l.email||'Older lead'}));if(l.subs)a.append(el('p',{textContent:`${Number(l.subs).toLocaleString()} subscribers, ${l.game}`}));
+if(l.video_id)a.append(el('a',{href:'https://www.youtube.com/watch?v='+encodeURIComponent(l.video_id),textContent:l.video_title||'Recent video',...ext}));
+a.append(el('a',{href:url+'/about',textContent:'Open channel to find their email',...ext}));
+const st=(s,t)=>{const b=el('button',{type:'button',textContent:t});b.onclick=()=>run(b,'Saving',async()=>{await api('status',{id:l.channel_id,status:s});await load()});return b};
+if(['new','drafted'].includes(l.status)||l.follow_up_due){
+const note=el('textarea',{value:l.follow_up_due?'':l.note,maxLength:400,style:'min-height:80px',placeholder:'The bank escape at 4:10 was great'}),mail=el('input',{type:'email',value:l.email}),sub=el('input',{value:l.follow_up_due?'':l.subject,maxLength:150}),body=el('textarea',{value:l.follow_up_due?'':l.body,maxLength:3000});
+const box=el('div',{className:'edit',hidden:!body.value},el('label',{},'Subject',sub),el('label',{},'Email',body),el('label',{},'Send to',mail));
+const go=el('button',{type:'button',className:'y',textContent:'Open in my email app'});box.append(go);
+const w=el('button',{type:'button',className:body.value?'':'y',textContent:body.value?'Write it again':l.follow_up_due?'Write follow-up with Gemini':'Write with Gemini'});
+w.onclick=()=>run(w,'Writing',async()=>{const d=await api('draft',{id:l.channel_id,note:note.value});sub.value=l.subject=d.subject;body.value=l.body=d.body;l.note=note.value;box.hidden=false});
+go.onclick=()=>run(go,'Opening',async()=>{const d=await api('send',{id:l.channel_id,email:mail.value,subject:sub.value,body:body.value});
+location.href=`mailto:${encodeURIComponent(d.email)}?subject=${encodeURIComponent(d.subject)}&body=${encodeURIComponent(d.body.replace(/\n/g,'\r\n'))}`;await load();say('Marked as sent. Finish sending it in your email app.')});
+a.append(el('label',{},'What did you notice in their video? (optional)',note),w,box)}
+if(l.status!=='no'){const r=el('div',{className:'row'});if(l.status==='sent')r.append(st('replied','They replied'));r.append(st('no',l.status==='new'||l.status==='drafted'?'Skip':'They said no'));a.append(r)}
+return a}
+$('login').onsubmit=e=>{e.preventDefault();key=$('key').value.trim();run(e.submitter||e.target.querySelector('button'),'Opening',load)};
+$('search').onsubmit=e=>{e.preventDefault();run(e.target.querySelector('button'),'Searching',async()=>{const r=await api('search',{game:$('game').value,min:+$('min').value,max:+$('max').value});tab='todo';await load();say(r.added?`Added ${r.added} new creators.`:r.found?'You already have all the creators this search found.':'No creators matched. Try another game or a wider range.')})};
+if(key)load().catch(()=>{});
+}</script></body></html>
