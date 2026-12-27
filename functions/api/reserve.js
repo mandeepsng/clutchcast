@@ -14,12 +14,12 @@ export async function onRequestPost({ request, env }) {
 
   try {
     await env.DB.prepare(
-      `CREATE TABLE IF NOT EXISTS reservations (email TEXT PRIMARY KEY, channel TEXT, pay TEXT, source TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP)`
+      `CREATE TABLE IF NOT EXISTS reservations (email TEXT PRIMARY KEY, game TEXT, pay TEXT, source TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP)`
     ).run();
     await env.DB.prepare(
-      `INSERT INTO reservations (email, channel, pay, source) VALUES (?, ?, ?, ?)
-       ON CONFLICT(email) DO UPDATE SET channel = excluded.channel, pay = excluded.pay`
-    ).bind(email, text(data.channel, 300), pay, text(data.source, 50)).run();
+      `INSERT INTO reservations (email, game, pay, source) VALUES (?, ?, ?, ?)
+       ON CONFLICT(email) DO UPDATE SET game = excluded.game, pay = excluded.pay`
+    ).bind(email, text(data.game, 100), pay, text(data.source, 50)).run();
   } catch (e) {
     console.error(e);
     return json({ error: 'Could not save' }, 500);
