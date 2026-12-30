@@ -19,42 +19,35 @@ summary{cursor:pointer;font-weight:700;padding:8px 0}[hidden]{display:none!impor
 </style></head><body>
 <header><div class="in"><h1>ClutchCast leads</h1>
 <form id="login"><label>Admin key<input type="password" id="key" autocomplete="current-password" required></label><button class="y">Open leads</button></form>
-<form id="search" hidden><label>Game<input id="game" placeholder="GTA 6" required maxlength="80"></label>
-<label>Min subscribers<input id="min" type="number" min="0" value="1000"></label><label>Max subscribers<input id="max" type="number" min="1" value="50000"></label>
-<button class="y">Find creators</button></form></div></header>
+<p id="count" hidden></p></div></header>
 <main><p id="msg" role="status"></p><nav id="tabs" hidden aria-label="Lead status"></nav><div id="list"></div></main>
 <script>{
 const $=i=>document.getElementById(i),el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
-let key='',data={leads:[],signups:[]},tab='todo';
+let key='',data={leads:[]},tab='new';
 try{key=sessionStorage.getItem('k')||''}catch{}
 const say=t=>{$('msg').textContent=t};
 async function api(action,more={}){let r;try{r=await fetch('/api/leads',{method:'POST',headers:{'content-type':'application/json','x-admin-key':key},body:JSON.stringify({action,...more})})}catch{throw Error('No connection. Try again.')}
-const j=await r.json().catch(()=>({error:'The server did not answer properly.'}));if(!r.ok)throw Object.assign(Error(j.error),{status:r.status});return j}
+const j=await r.json().catch(()=>({error:'The server did not answer properly.'}));if(!r.ok)throw Error(j.error);return j}
 async function run(btn,wait,fn){const was=btn.textContent;btn.disabled=true;btn.textContent=wait;say('');try{await fn()}catch(e){say(e.message)}btn.disabled=false;btn.textContent=was}
-async function load(){data=await api('list');try{sessionStorage.setItem('k',key)}catch{}$('login').hidden=true;$('search').hidden=$('tabs').hidden=false;draw()}
-const sets={todo:['To email',l=>['new','drafted'].includes(l.status)],due:['Follow up',l=>l.follow_up_due],sent:['Sent',l=>l.status==='sent'&&!l.follow_up_due],replied:['Replied',l=>l.status==='replied'],no:['Said no',l=>l.status==='no']};
-function draw(){const t=$('tabs');t.replaceChildren();for(const k of[...Object.keys(sets),'signups']){const n=k==='signups'?data.signups.length:data.leads.filter(sets[k][1]).length;
-t.append(el('button',{type:'button',ariaPressed:String(k===tab),textContent:`${k==='signups'?'Sign-ups':sets[k][0]} ${n}`,onclick:()=>{tab=k;say('');draw()}}))}
-const rows=tab==='signups'?data.signups.map(signup):data.leads.filter(sets[tab][1]).map(card);
-$('list').replaceChildren(el('p',{textContent:`${data.sentToday} of ${data.limit} emails sent today`}),...(rows.length?rows:[el('p',{textContent:tab==='todo'?'No creators waiting. Search for a game to add some.':'Nothing here yet.'})]))}
-const signup=s=>el('article',{},el('h2',{textContent:s.email}),el('p',{textContent:[s.game,s.plan&&'$'+s.plan+' plan',s.pay&&'would pay: '+s.pay,s.source&&'from '+s.source].filter(Boolean).join(', ')}));
-function card(l){const a=el('article'),url='https://www.youtube.com/channel/'+encodeURIComponent(l.channel_id),ext={target:'_blank',rel:'noopener noreferrer'};
-a.append(el('h2',{textContent:l.name||l.email||'Older lead'}));if(l.subs)a.append(el('p',{textContent:`${Number(l.subs).toLocaleString()} subscribers, ${l.game}`}));
-if(l.video_id)a.append(el('a',{href:'https://www.youtube.com/watch?v='+encodeURIComponent(l.video_id),textContent:l.video_title||'Recent video',...ext}));
-a.append(el('a',{href:url+'/about',textContent:'Open channel to find their email',...ext}));
-const st=(s,t)=>{const b=el('button',{type:'button',textContent:t});b.onclick=()=>run(b,'Saving',async()=>{await api('status',{id:l.channel_id,status:s});await load()});return b};
-if(['new','drafted'].includes(l.status)||l.follow_up_due){
-const note=el('textarea',{value:l.follow_up_due?'':l.note,maxLength:400,style:'min-height:80px',placeholder:'The bank escape at 4:10 was great'}),mail=el('input',{type:'email',value:l.email}),sub=el('input',{value:l.follow_up_due?'':l.subject,maxLength:150}),body=el('textarea',{value:l.follow_up_due?'':l.body,maxLength:3000});
-const box=el('div',{className:'edit',hidden:!body.value},el('label',{},'Subject',sub),el('label',{},'Email',body),el('label',{},'Send to',mail));
-const go=el('button',{type:'button',className:'y',textContent:'Open in my email app'});box.append(go);
-const w=el('button',{type:'button',className:body.value?'':'y',textContent:body.value?'Write it again':l.follow_up_due?'Write follow-up with Gemini':'Write with Gemini'});
-w.onclick=()=>run(w,'Writing',async()=>{const d=await api('draft',{id:l.channel_id,note:note.value});sub.value=l.subject=d.subject;body.value=l.body=d.body;l.note=note.value;box.hidden=false});
-go.onclick=()=>run(go,'Opening',async()=>{const d=await api('send',{id:l.channel_id,email:mail.value,subject:sub.value,body:body.value});
-location.href=`mailto:${encodeURIComponent(d.email)}?subject=${encodeURIComponent(d.subject)}&body=${encodeURIComponent(d.body.replace(/\n/g,'\r\n'))}`;await load();say('Marked as sent. Finish sending it in your email app.')});
-a.append(el('label',{},'What did you notice in their video? (optional)',note),w,box)}
-if(l.status!=='no'){const r=el('div',{className:'row'});if(l.status==='sent')r.append(st('replied','They replied'));r.append(st('no',l.status==='new'||l.status==='drafted'?'Skip':'They said no'));a.append(r)}
-return a}
-$('login').onsubmit=e=>{e.preventDefault();key=$('key').value.trim();run(e.submitter||e.target.querySelector('button'),'Opening',load)};
-$('search').onsubmit=e=>{e.preventDefault();run(e.target.querySelector('button'),'Searching',async()=>{const r=await api('search',{game:$('game').value,min:+$('min').value,max:+$('max').value});tab='todo';await load();say(r.added?`Added ${r.added} new creators.`:r.found?'You already have all the creators this search found.':'No creators matched. Try another game or a wider range.')})};
+async function load(){data=await api('list');try{sessionStorage.setItem('k',key)}catch{}$('login').hidden=true;$('count').hidden=$('tabs').hidden=false;$('count').textContent=`Up to ${data.limit} approved emails go out each day.`;draw()}
+const sets={new:['To review',l=>l.status==='new'&&l.email],due:['Follow up',l=>l.due],queue:['Approved',l=>l.status==='approved'||l.status==='follow-up approved'],sent:['Sent',l=>['sent','followed up','sending'].includes(l.status)&&!l.due],replied:['Replied',l=>l.status==='replied'],dm:['No email',l=>l.status==='new'&&!l.email]};
+function draw(){const t=$('tabs');t.replaceChildren();for(const k in sets){t.append(el('button',{type:'button',ariaPressed:String(k===tab),textContent:`${sets[k][0]} ${data.leads.filter(sets[k][1]).length}`,onclick:()=>{tab=k;say('');draw()}}))}
+const rows=data.leads.filter(sets[tab][1]).sort((a,b)=>b.score-a.score).map(card);$('list').replaceChildren(...(rows.length?rows:[el('p',{textContent:'Nothing here right now.'})]))}
+const link=(u,t)=>/^https:\/\//.test(u)?[el('a',{href:u,textContent:t,target:'_blank',rel:'noopener noreferrer'})]:[];
+function card(l){const a=el('article',{},el('h2',{textContent:l.name}),el('p',{textContent:[l.followers&&l.followers+' followers',l.game,l.score&&'score '+l.score].filter(Boolean).join(', ')}),el('p',{textContent:l.proof}),...link(l.video,'Watch the recent stream'),...link(l.channel,'Open channel'));
+const act=(t,s,done)=>{const b=el('button',{type:'button',textContent:t});b.onclick=()=>run(b,'Saving',async()=>{await api('status',{channel:l.channel,status:s});await load();say(done)});return b},row=el('div',{className:'row'});
+if(l.due||(l.status==='new'&&l.email)){
+const msg=el('textarea',{value:l.due?l.follow:l.first,maxLength:5000}),note=el('input',{maxLength:400,placeholder:'The final-circle win at 1:12:40'});
+const go=el('button',{type:'button',className:'y',textContent:'Approve'}),test=el('button',{type:'button',textContent:'Send test to me'}),w=el('button',{type:'button',textContent:'Rewrite with Gemini'});
+go.onclick=()=>run(go,'Approving',async()=>{await api('approve',{channel:l.channel,message:msg.value});await load();say(`${l.name} approved. It goes out in the next daily run.`)});
+test.onclick=()=>run(test,'Sending',async()=>{await api('test',{channel:l.channel,message:msg.value});say('Test sent to your own inbox.')});
+w.onclick=()=>run(w,'Writing',async()=>{msg.value=(await api('write',{channel:l.channel,note:note.value})).message});
+a.append(el('p',{textContent:'To: '+l.email}),el('label',{},'Message',msg),el('label',{},'A real moment you saw (for Gemini)',note),el('div',{className:'row'},w,test),go)}
+if(l.status==='sending')a.append(el('p',{textContent:'Sending stopped halfway. Check your Gmail Sent folder, then fix the status in the sheet.'}));
+if(l.status==='approved')row.append(act('Take back approval','new','Moved back to review.'));if(l.status==='follow-up approved')row.append(act('Take back approval','sent','Moved back to follow up.'));
+if(l.status==='new')row.append(act('Skip','skipped','Skipped.'));if(['sent','followed up'].includes(l.status))row.append(act('They replied','replied','Marked as replied.'));
+if(['sent','followed up','replied','follow-up approved'].includes(l.status))row.append(act('They said no','no','Marked as not interested.'));
+if(row.children.length)a.append(row);return a}
+$('login').onsubmit=e=>{e.preventDefault();key=$('key').value.trim();run(e.target.querySelector('button'),'Opening',load)};
 if(key)load().catch(()=>{});
 }</script></body></html>

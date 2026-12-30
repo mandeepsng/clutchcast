@@ -1,28 +1,39 @@
-# ClutchCast landing page
+# ClutchCast site
 
-Static page in `public/`, sign-up endpoint in `functions/api/reserve.js` (Cloudflare Pages + D1).
+Static pages in `public/`, API routes in `api/`, hosted on Vercel. Leads and sign-ups live in one Google Sheet.
 
-## Deploy
-1. Cloudflare Pages: connect this repo. Framework: None. Build command: empty. Output directory: `public`.
-2. Create a D1 database named `clutchcast`.
-3. Pages project settings: add a D1 binding, variable name `DB`, then redeploy.
+- `/` landing page. Sign-ups go to a `Signups` tab in the sheet.
+- `/leads` private page to review, edit, test and approve messages.
+- `/api/cron` runs once a day at about 15:00 UTC: checks Gmail for replies, then sends approved emails.
 
-The table is created on the first sign-up. Use links like `/?from=dm` to track where sign-ups come from.
+## Set up
 
-    SELECT * FROM reservations ORDER BY created_at DESC;
+1. **Google Cloud**: enable the Google Sheets API, create a service account, and download its JSON key.
+2. **Sheet**: share it with the service account's email as Editor. Set general access to Restricted.
+3. **Gmail**: turn on 2-Step Verification for the sending account and create an app password.
+4. **Vercel**: import this repo, add the variables below, and deploy. Redeploy after changing any of them.
 
-## Leads page (`/leads`)
-
-Find creators on YouTube, draft an email with Gemini, then send it from your own mail app. Also lists sign-ups.
-
-Add these as **secrets** in the Pages project settings, then redeploy. Never commit them.
-
-| Name | What it is |
+| Variable | Value |
 |---|---|
-| `ADMIN_KEY` | A password you make up, at least 16 characters |
-| `YOUTUBE_API_KEY` | Google Cloud key with YouTube Data API v3 enabled |
-| `GEMINI_API_KEY` | Key from Google AI Studio |
-| `SENDER_NAME` | Name at the end of each email (optional) |
+| `SHEET_ID` | The long id in the sheet's link |
+| `GOOGLE_SERVICE_ACCOUNT` | The whole JSON key file |
+| `GMAIL_USER` | The address that sends |
+| `GMAIL_APP_PASSWORD` | The app password |
+| `SENDER_NAME` | Your name, shown to creators |
+| `POSTAL_ADDRESS` | Postal address added to every email |
+| `ADMIN_KEY` | Password for `/leads`, 16 or more characters |
+| `CRON_SECRET` | Another random value, 16 or more characters |
+| `GEMINI_API_KEY` | Optional, for rewriting messages |
 | `GEMINI_MODEL` | Optional, defaults to `gemini-3.5-flash` |
+| `LEADS_TAB` | Optional, defaults to the first tab |
 
-Limits: 10 emails a day, one follow-up after 4 days, none after a reply or a "no". YouTube details are deleted after 30 days.
+Never commit any of these.
+
+## Status in the sheet
+
+`New` → `Approved` → `Sent` → `Follow-up Approved` → `Followed Up`. Also `Replied`, `Not Interested` and `Skipped`.
+`Sending` means a send stopped halfway: check the Sent folder, then correct it by hand. It is never retried automatically.
+
+Limits: 5 emails a day including follow-ups, one follow-up after 4 days, none after a reply. The app adds `Sent At` and `Follow-up Sent At` columns.
+
+Run the tests with `npm test`.
