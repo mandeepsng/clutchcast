@@ -11,6 +11,7 @@ function setup(leads, over = {}) {
   return { store, out, now: () => NOW, env,
     sheet: { rows: async () => ({ headers, rows: store.map((l, i) => ({ row: i + 2, ...l })) }),
       set: async (h, row, v) => { for (const k in v) assert.ok(h.includes(k), k); Object.assign(store[row - 2], v); },
+      setMany: async (h, list) => { for (const [row, v] of list) Object.assign(store[row - 2], v); },
       addColumns: async (h, names) => { headers = [...H, ...names]; store.forEach((l) => names.forEach((n) => { l[n] ??= ''; })); } },
     mail: { send: async (m) => { out.push(m); }, repliesFrom: async () => new Set(), ...over } };
 }
@@ -57,4 +58,8 @@ test('a subject line in the message is used', () => {
   const m = compose({ Creator: 'A', 'First Message': 'Subject: Your solos stream\n\nHi' }, false, env);
   assert.equal(m.subject, 'Your solos stream'); assert.ok(m.body.startsWith('Hi'));
   assert.ok(!followUpDue({ 'Outreach Status': 'Followed Up', ...old }, NOW));
+});
+test('no follow-up to a lead too old to be checked for replies', async () => {
+  const s = setup([make(1, 'Follow-up Approved', { 'Sent At': '2026-10-01T00:00:00.000Z', 'Follow-up Sent At': '' })]);
+  await runDaily(s); assert.equal(s.out.length, 0);
 });

@@ -1,11 +1,12 @@
-import { answer, Problem, sameSecret, text } from '../lib/http.js';
+import { answer, json, Problem, sameSecret, text, validEmail } from '../lib/http.js';
 import { openSheet } from '../lib/sheets.js';
-import { openMail } from '../lib/mail.js';
 import { writeMessage } from '../lib/gemini.js';
-import { approve, compose, DAILY_LIMIT, followUpDue, loadLeads, statusOf, update } from '../lib/outreach.js';
+import { approve, compose, DAILY_LIMIT, followUpDue, loadLeads, runDaily, statusOf, update } from '../lib/outreach.js';
 
-export const POST = (request) => answer(async () => {
-  const env = process.env;
+// Loaded only when needed, which keeps the site itself quick to start.
+const openMail = async (env) => (await import('../lib/mail.js')).openMail(env);
+
+async function leads(request, env) {
   if (!sameSecret(request.headers.get('x-admin-key'), env.ADMIN_KEY)) throw new Problem('Wrong key, or ADMIN_KEY is not set to at least 16 characters.', 401);
   const data = await request.json().catch(() => null);
   if (!data || typeof data !== 'object') throw new Problem('Invalid request.');
@@ -30,10 +31,35 @@ export const POST = (request) => answer(async () => {
   if (data.action === 'write') return { message: await writeMessage(env, lead, data.note, followUpDue(lead)) };
   if (data.action === 'test') {
     if (!env.SENDER_NAME || !env.POSTAL_ADDRESS) throw new Problem('Set SENDER_NAME and POSTAL_ADDRESS first.', 500);
-    const follow = followUpDue(lead);
-    const m = compose({ ...lead, [follow ? 'Follow-up Message (Day 4)' : 'First Message']: text(data.message, 5000) }, follow, env);
-    await openMail(env).send({ to: env.GMAIL_USER, subject: `[Test] ${m.subject}`, body: m.body });
+    const m = compose({ ...lead, [followUpDue(lead) ? 'Follow-up Message (Day 4)' : 'First Message']: text(data.message, 5000) }, followUpDue(lead), env);
+    const mail = await openMail(env);
+    await mail.send({ to: env.GMAIL_USER, subject: `[Test] ${m.subject}`, body: m.body });
+    await mail.repliesFrom([env.GMAIL_USER], new Date()); // also proves that reply checking works
     return { ok: true };
   }
   throw new Problem('Unknown action.');
-});
+}
+
+async function reserve(request, env) {
+  const data = await request.json().catch(() => null);
+  if (!data || typeof data !== 'object') throw new Problem('Invalid request.');
+  if (text(data.website, 10)) return { ok: true }; // bot trap
+  const email = text(data.email, 200).toLowerCase();
+  if (!validEmail(email)) throw new Problem('Invalid email.');
+  const pick = (v, list) => (list.includes(v) ? v : '');
+  const sheet = await openSheet(env);
+  await sheet.addSignup([new Date().toISOString(), email, text(data.game, 100), pick(data.plan, ['15', '29', '59']), pick(data.pay, ['yes', 'less', 'no']), text(data.source, 50)]);
+  return { ok: true };
+}
+
+export default {
+  async fetch(request, env) {
+    const route = { '/api/leads': leads, '/api/reserve': reserve }[new URL(request.url).pathname];
+    if (!route) return env.ASSETS.fetch(request);
+    if (request.method !== 'POST') return json({ error: 'Not found.' }, 404);
+    return answer(() => route(request, env));
+  },
+  async scheduled(event, env) {
+    console.log(JSON.stringify(await runDaily({ sheet: await openSheet(env), mail: await openMail(env), env })));
+  },
+};
